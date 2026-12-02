@@ -17,7 +17,13 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-public class MainActivity extends AppCompatActivity implements View.OnClickListener, CompoundButton.OnCheckedChangeListener {
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
+
+public class    MainActivity extends AppCompatActivity implements View.OnClickListener, CompoundButton.OnCheckedChangeListener {
     private EggManager em;
     ImageButton btn_egg;
     Button btn_reset;
@@ -29,7 +35,30 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     String name;
     String password;
     boolean c;
-    private DataBaseHelper dbHelper;
+
+    public void updateGames(String name, String password) {
+        DatabaseReference playerRef = FirebaseDatabase.getInstance().getReference("Players").child(name);
+        playerRef.addListenerForSingleValueEvent(new ValueEventListener() {
+             @Override
+             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                 if (!snapshot.exists()) {
+                     Player p = new Player(name, password, 1);
+                     playerRef.setValue(p);
+                 } else {
+                     Player p = snapshot.getValue(Player.class);
+                     if (p != null) {
+                         int games = p.getScore() + 1;
+                         playerRef.child("numOfGames").setValue(games);
+                     }
+                 }
+             }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+
+            }
+        });
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,7 +83,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         btn_scores.setOnClickListener(this);
         btn_back.setOnClickListener(this);
         swt.setOnCheckedChangeListener(this);
-        dbHelper = new DataBaseHelper(this);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.lb_main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -81,9 +109,9 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                 txt_num.setVisibility(View.INVISIBLE);
                 txt_help.setVisibility(View.INVISIBLE);
                 btn_egg.setImageResource(R.drawable.bird);
-                dbHelper.updateGames(name, password);
+                updateGames(name, password);
                 if(c){
-                    dbHelper.updateGames(name, password);
+                    updateGames(name, password);
                 }
                 btn_egg.setEnabled(false);
             }

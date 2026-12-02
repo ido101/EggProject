@@ -12,6 +12,9 @@ public class Player implements Comparable<Player> {
     public String getName(){
         return this.name;
     }
+    public String getPassword(){
+        return this.password;
+    }
     public int getScore(){
         return this.score;
     }

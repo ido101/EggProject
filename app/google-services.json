@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1053303098610",
+    "project_id": "eggproject-60581",
+    "storage_bucket": "eggproject-60581.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1053303098610:android:634bf5e90c8389cd3dd46b",
+        "android_client_info": {
+          "package_name": "com.example.eggproject"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCDaVZ9dVvxJM2seJt0W9yUVwbUUEcioTI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

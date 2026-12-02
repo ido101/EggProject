@@ -7,10 +7,17 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 public class Login extends AppCompatActivity implements View.OnClickListener {
     String name;
@@ -40,38 +47,50 @@ public class Login extends AppCompatActivity implements View.OnClickListener {
 
     @Override
     public void onClick(View view) {
-        if(view == btn_login)
-        {
+        if (view == btn_login) {
             name = edit_name.getText().toString().trim();
             password = edit_pass.getText().toString().trim();
-            if(name.isEmpty() || password.isEmpty())
+            if (name.isEmpty() || password.isEmpty())
                 Toast.makeText(this, "please enter your name and password!", Toast.LENGTH_LONG).show();
-            else
-            {
-                if(db.playerExists(name)){
-                    if(db.checkPass(name, password)){
-                        edit_name.setText("");
-                        edit_pass.setText("");
-                        Intent intent = new Intent(Login.this, MainActivity.class);
-                        intent.putExtra("name", name);
-                        intent.putExtra("password", password);
-                        startActivity(intent);
+            else {
+                DatabaseReference playerRef = FirebaseDatabase.getInstance().getReference("Players").child(name);
+                playerRef.addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if (snapshot.exists())
+                        {
+                            Player player = snapshot.getValue(Player.class);
+                            if (player != null && player.getPassword().equals(password))
+                            {
+                                edit_name.setText("");
+                                edit_pass.setText("");
+                                Intent intent = new Intent(Login.this, MainActivity.class);
+                                intent.putExtra("name", name);
+                                intent.putExtra("password", password);
+                            }
+                            else
+                            {
+                                Toast.makeText(Login.this, "password is incorrect!", Toast.LENGTH_LONG).show();
+                                edit_pass.setText("");
+                            }
+                        } else
+                        {
+                            Player newPlayer = new Player(name, password, 0);
+                            playerRef.setValue(newPlayer);
+                            edit_name.setText("");
+                            edit_pass.setText("");
+                            Intent intent = new Intent(Login.this, MainActivity.class);
+                            intent.putExtra("name", name);
+                            intent.putExtra("password", password);
+                            startActivity(intent);
+                        }
                     }
-                    else{
-                        Toast.makeText(this, "password is incorrect!", Toast.LENGTH_LONG).show();
-                        edit_pass.setText("");
-                    }
-                }
-                else{
-                    db.addPlayer(name, password, 0);
-                    edit_name.setText("");
-                    edit_pass.setText("");
-                    Intent intent = new Intent(Login.this, MainActivity.class);
-                    intent.putExtra("name", name);
-                    intent.putExtra("password", password);
-                    startActivity(intent);
-                }
 
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+
+                    }
+                });
             }
         }
     }

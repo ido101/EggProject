@@ -10,6 +10,7 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
@@ -18,6 +19,12 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -49,15 +56,32 @@ public class Leaderboard extends AppCompatActivity implements View.OnClickListen
         Intent intent = getIntent();
         rv_players = (RecyclerView) findViewById(R.id.rv_players);
         btn_back = findViewById(R.id.btn_back2);
-        dbHelper = new DataBaseHelper(this);
-        players = dbHelper.getPlayersInfo();
-        Collections.sort(players);
+        players = new ArrayList<>();
         ea = new EggAdapter(players);
+        rv_players.setAdapter(ea);
+        rv_players.setLayoutManager(new LinearLayoutManager(this));
+        DatabaseReference playersRef = FirebaseDatabase.getInstance().getReference("Players");
+        playersRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                players.clear();
+                for (DataSnapshot data : snapshot.getChildren()) {
+                    Player p = data.getValue(Player.class);
+                    if (p != null)
+                        players.add(p);
+                }
+                Collections.sort(players);
+                ea.notifyDataSetChanged();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+
+            }
+        });
         btn_back.setOnClickListener(this);
         btn_delete.setOnClickListener(this);
         btn_specific.setOnClickListener(this);
-        rv_players.setAdapter(ea);
-        rv_players.setLayoutManager(new LinearLayoutManager(this));
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.lb_main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
