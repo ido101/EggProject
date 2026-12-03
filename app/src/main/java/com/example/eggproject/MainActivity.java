@@ -23,7 +23,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
-public class    MainActivity extends AppCompatActivity implements View.OnClickListener, CompoundButton.OnCheckedChangeListener {
+public class MainActivity extends AppCompatActivity implements View.OnClickListener, CompoundButton.OnCheckedChangeListener {
     private EggManager em;
     ImageButton btn_egg;
     Button btn_reset;
@@ -36,7 +36,7 @@ public class    MainActivity extends AppCompatActivity implements View.OnClickLi
     String password;
     boolean c;
 
-    public void updateGames(String name, String password) {
+    public void updateGames(String name, String password, boolean isChecked) {
         DatabaseReference playerRef = FirebaseDatabase.getInstance().getReference("Players").child(name);
         playerRef.addListenerForSingleValueEvent(new ValueEventListener() {
              @Override
@@ -48,7 +48,9 @@ public class    MainActivity extends AppCompatActivity implements View.OnClickLi
                      Player p = snapshot.getValue(Player.class);
                      if (p != null) {
                          int games = p.getScore() + 1;
-                         playerRef.child("numOfGames").setValue(games);
+                         if(isChecked)
+                            games += 1;
+                         playerRef.child("score").setValue(games);
                      }
                  }
              }
@@ -99,7 +101,7 @@ public class    MainActivity extends AppCompatActivity implements View.OnClickLi
             {
                 em.setCount(em.getCount()-1);
                 txt_num.setText(Integer.toString(em.getCount()));
-                if (em.getCount() == 5)
+                if ((em.getCount() == 5 && !c) || (em.getCount() == 50 && c))
                 {
                     btn_egg.setImageResource(R.drawable.cracked);
                 }
@@ -109,10 +111,7 @@ public class    MainActivity extends AppCompatActivity implements View.OnClickLi
                 txt_num.setVisibility(View.INVISIBLE);
                 txt_help.setVisibility(View.INVISIBLE);
                 btn_egg.setImageResource(R.drawable.bird);
-                updateGames(name, password);
-                if(c){
-                    updateGames(name, password);
-                }
+                updateGames(name, password, c);
                 btn_egg.setEnabled(false);
             }
         }
@@ -149,12 +148,18 @@ public class    MainActivity extends AppCompatActivity implements View.OnClickLi
             c = true;
             em.setCount(100);
             txt_num.setText(Integer.toString(em.getCount()));
+            txt_num.setVisibility(View.VISIBLE);
+            btn_egg.setEnabled(true);
+            btn_egg.setImageResource(R.drawable.egg);
         }
         else
         {
             c = false;
             em.setCount(10);
             txt_num.setText(Integer.toString(em.getCount()));
+            txt_num.setVisibility(View.VISIBLE);
+            btn_egg.setEnabled(true);
+            btn_egg.setImageResource(R.drawable.egg);
         }
     }
 }

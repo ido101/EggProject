@@ -38,9 +38,49 @@ public class Leaderboard extends AppCompatActivity implements View.OnClickListen
     Button btn_specific;
     EditText edit_player;
     ImageButton btn_back;
-    private DataBaseHelper dbHelper;
     private ArrayList<Player> players;
     private EggAdapter ea;
+
+    public void deletePlayer(String name) {
+        DatabaseReference playerRef = FirebaseDatabase.getInstance().getReference("Players").child(name);
+        playerRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (!snapshot.exists()) {
+                    
+                }
+                else
+                {
+
+                }
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+
+            }
+        });
+    }
+
+    public void deleteAll() {
+        DatabaseReference playerRef = FirebaseDatabase.getInstance().getReference("Players");
+        playerRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (!snapshot.exists()) {
+
+                }
+                else
+                {
+
+                }
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+
+            }
+        });
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -95,10 +135,10 @@ public class Leaderboard extends AppCompatActivity implements View.OnClickListen
             finish();
         }
         if(view == btn_delete){
-            dbHelper.clearPlayers();
+
         }
         if(view == btn_specific){
-            dbHelper.removePlayer(String.valueOf(edit_player.getText()));
+
             edit_player.setText("");
         }
     }
