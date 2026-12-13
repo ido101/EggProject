@@ -35,8 +35,11 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     String name;
     String password;
     boolean c;
+    private String roomID;
+    private int playerNum;
+    private int addedGames;
 
-    public void updateGames(String name, String password, boolean isChecked) {
+    public void updateGames(String name, String password, int addedGames) {
         DatabaseReference playerRef = FirebaseDatabase.getInstance().getReference("Players").child(name);
         playerRef.addListenerForSingleValueEvent(new ValueEventListener() {
              @Override
@@ -47,9 +50,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                  } else {
                      Player p = snapshot.getValue(Player.class);
                      if (p != null) {
-                         int games = p.getScore() + 1;
-                         if(isChecked)
-                            games += 1;
+                         int games = p.getScore() + addedGames;
                          playerRef.child("score").setValue(games);
                      }
                  }
@@ -67,28 +68,95 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.lb_main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
         Intent intent = getIntent();
         name = intent.getStringExtra("name");
         password = intent.getStringExtra("password");
+        playerNum = intent.getIntExtra("playerNum", 0);
+        roomID = intent.getStringExtra("roomID");
+
         txt_help = findViewById(R.id.txt_help);
-        txt_help.setText(name + " help me!");
-        em = new EggManager(this);
-        c = false;
         btn_egg = findViewById(R.id.btn_egg);
         btn_reset = findViewById(R.id.btn_reset);
         btn_scores = findViewById(R.id.btn_scores);
         btn_back = findViewById(R.id.btn_back);
         txt_num = findViewById(R.id.txt_num);
         swt = findViewById(R.id.swt);
+
         btn_egg.setOnClickListener(this);
         btn_reset.setOnClickListener(this);
         btn_scores.setOnClickListener(this);
         btn_back.setOnClickListener(this);
         swt.setOnCheckedChangeListener(this);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.lb_main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+
+        txt_help.setText(name + " help me!");
+        em = new EggManager(this);
+        txt_num.setText(String.valueOf(em.getCount()));
+        c = false;
+        addedGames = 1;
+
+        DatabaseReference roomRef = FirebaseDatabase.getInstance().getReference("Rooms").child(roomID);
+        roomRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if(!snapshot.exists())
+                {
+                    finish();
+                    return;
+                }
+                Room r = snapshot.getValue(Room.class);
+                if (r == null) return;
+                if ("waiting".equals(r.getStatus()))
+                {
+                    txt_help.setText("Waiting for player 2...");
+                    btn_egg.setEnabled(false);
+                }
+                else
+                {
+                    if ("ready".equals(r.getStatus()))
+                    {
+                        em.setCount(r.getEggCount());
+                        if(r.getEggCount() <= 0)
+                        {
+                            btn_egg.setImageResource(R.drawable.bird);
+                            txt_num.setVisibility(View.INVISIBLE);
+                            txt_help.setVisibility(View.INVISIBLE);
+                            btn_egg.setEnabled(false);
+                        }
+                        else
+                        {
+                            txt_help.setVisibility(View.VISIBLE);
+                            txt_num.setText(Integer.toString(em.getCount()));
+                            txt_num.setVisibility(View.VISIBLE);
+                            if((em.getCount() >= 5 && !c) || (em.getCount() >= 50 && c))
+                            {
+                                btn_egg.setImageResource(R.drawable.egg);
+                            }
+                            if ((em.getCount() <= 5 && !c) || (em.getCount() <= 50 && c))
+                            {
+                                btn_egg.setImageResource(R.drawable.cracked);
+                            }
+                            txt_num.setText(String.valueOf(r.getEggCount()));
+                            btn_egg.setEnabled(r.getTurn() == playerNum);
+                            if (r.getTurn() == playerNum) {
+                                txt_help.setText("Your turn!");
+                            }
+                            else
+                            {
+                                txt_help.setText("Opponent's turn...");
+                            }
+                        }
+                    }
+                }
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+            }
         });
     }
     @SuppressLint("SetTextI18n")
@@ -97,37 +165,71 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     {
         if(v == btn_egg)
         {
-            if(!em.isItTime())
-            {
-                em.setCount(em.getCount()-1);
-                txt_num.setText(Integer.toString(em.getCount()));
-                if ((em.getCount() == 5 && !c) || (em.getCount() == 50 && c))
-                {
-                    btn_egg.setImageResource(R.drawable.cracked);
+            DatabaseReference roomRef = FirebaseDatabase.getInstance().getReference("Rooms").child(roomID);
+            roomRef.addListenerForSingleValueEvent(new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    if (!snapshot.exists()) {
+                        finish();
+                        return;
+                    }
+                    Room r = snapshot.getValue(Room.class);
+                    if (r!= null && r.getTurn() == playerNum && r.getStatus().equals("ready"))
+                    {
+                        em.setCount(r.getEggCount() - 1);
+                        roomRef.child("eggCount").setValue(em.getCount());
+                        if (em.isItTime())
+                        {
+                            btn_egg.setImageResource(R.drawable.bird);
+                            txt_num.setVisibility(View.INVISIBLE);
+                            txt_help.setVisibility(View.INVISIBLE);
+                            updateGames(name, password, addedGames);
+                        }
+                        else
+                        {
+                            txt_num.setText(String.valueOf(em.getCount()));
+                            if ((em.getCount() == 5 && !c) || (em.getCount() == 50 && c))
+                            {
+                                btn_egg.setImageResource(R.drawable.cracked);
+                            }
+                            roomRef.child("turn").setValue((playerNum+1)%2);
+                        }
+                    }
                 }
-            }
-            else
-            {
-                txt_num.setVisibility(View.INVISIBLE);
-                txt_help.setVisibility(View.INVISIBLE);
-                btn_egg.setImageResource(R.drawable.bird);
-                updateGames(name, password, c);
-                btn_egg.setEnabled(false);
-            }
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                }
+            });
         }
         if(v == btn_reset)
         {
-            btn_egg.setImageResource(R.drawable.egg);
-            if(c){
-                em.setCount(100);
-            }
-            else{
-                em.setCount(10);
-            }
-            txt_help.setVisibility(View.VISIBLE);
-            txt_num.setText(Integer.toString(em.getCount()));
-            txt_num.setVisibility(View.VISIBLE);
-            btn_egg.setEnabled(true);
+            DatabaseReference roomRef = FirebaseDatabase.getInstance().getReference("Rooms").child(roomID);
+            roomRef.addListenerForSingleValueEvent(new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    if (!snapshot.exists()) {
+                        finish();
+                        return;
+                    }
+                    Room r = snapshot.getValue(Room.class);
+                    if (r!= null && r.getStatus().equals("ready"))
+                    {
+                        if(c){
+                            em.setCount(100);
+                            addedGames = 2;
+                        }
+                        else{
+                            em.setCount(10);
+                            addedGames = 1;
+                        }
+                        roomRef.child("eggCount").setValue(em.getCount());
+                    }
+                }
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                }
+            });
+
         }
         if(v == btn_back)
         {
@@ -146,20 +248,10 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         if(b)
         {
             c = true;
-            em.setCount(100);
-            txt_num.setText(Integer.toString(em.getCount()));
-            txt_num.setVisibility(View.VISIBLE);
-            btn_egg.setEnabled(true);
-            btn_egg.setImageResource(R.drawable.egg);
         }
         else
         {
             c = false;
-            em.setCount(10);
-            txt_num.setText(Integer.toString(em.getCount()));
-            txt_num.setVisibility(View.VISIBLE);
-            btn_egg.setEnabled(true);
-            btn_egg.setImageResource(R.drawable.egg);
         }
     }
 }

@@ -25,19 +25,16 @@ public class Login extends AppCompatActivity implements View.OnClickListener {
     Button btn_login;
     EditText edit_name;
     EditText edit_pass;
-    DataBaseHelper dbHelper;
-    private DataBaseHelper db;
 
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
-        db = new DataBaseHelper(this);
         btn_login = findViewById(R.id.btn_login);
         edit_name = findViewById(R.id.edit_name);
         edit_pass = findViewById(R.id.edit_pass);
-        dbHelper = new DataBaseHelper(this);
         btn_login.setOnClickListener(this);
+        Intent intent = getIntent();
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.lb_main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -64,7 +61,7 @@ public class Login extends AppCompatActivity implements View.OnClickListener {
                             {
                                 edit_name.setText("");
                                 edit_pass.setText("");
-                                Intent intent = new Intent(Login.this, MainActivity.class);
+                                Intent intent = new Intent(Login.this, Lobby.class);
                                 intent.putExtra("name", name);
                                 intent.putExtra("password", password);
                                 startActivity(intent);
@@ -74,13 +71,14 @@ public class Login extends AppCompatActivity implements View.OnClickListener {
                                 Toast.makeText(Login.this, "password is incorrect!", Toast.LENGTH_LONG).show();
                                 edit_pass.setText("");
                             }
-                        } else
+                        }
+                        else
                         {
                             Player newPlayer = new Player(name, password, 0);
                             playerRef.setValue(newPlayer);
                             edit_name.setText("");
                             edit_pass.setText("");
-                            Intent intent = new Intent(Login.this, MainActivity.class);
+                            Intent intent = new Intent(Login.this, Lobby.class);
                             intent.putExtra("name", name);
                             intent.putExtra("password", password);
                             startActivity(intent);
@@ -89,7 +87,7 @@ public class Login extends AppCompatActivity implements View.OnClickListener {
 
                     @Override
                     public void onCancelled(@NonNull DatabaseError error) {
-
+                        Toast.makeText(Login.this, "Database error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
             }

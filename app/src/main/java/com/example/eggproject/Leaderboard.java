@@ -42,43 +42,17 @@ public class Leaderboard extends AppCompatActivity implements View.OnClickListen
     private EggAdapter ea;
 
     public void deletePlayer(String name) {
+        if (name == null || name.isEmpty())
+        {
+            return;
+        }
         DatabaseReference playerRef = FirebaseDatabase.getInstance().getReference("Players").child(name);
-        playerRef.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (!snapshot.exists()) {
-                    
-                }
-                else
-                {
-
-                }
-            }
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-
-            }
-        });
+        playerRef.removeValue();
     }
 
     public void deleteAll() {
         DatabaseReference playerRef = FirebaseDatabase.getInstance().getReference("Players");
-        playerRef.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (!snapshot.exists()) {
-
-                }
-                else
-                {
-
-                }
-            }
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-
-            }
-        });
+        playerRef.removeValue();
     }
 
     @Override
@@ -135,10 +109,10 @@ public class Leaderboard extends AppCompatActivity implements View.OnClickListen
             finish();
         }
         if(view == btn_delete){
-
+            deleteAll();
         }
         if(view == btn_specific){
-
+            deletePlayer(edit_player.getText().toString().trim());
             edit_player.setText("");
         }
     }
