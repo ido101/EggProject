@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -28,10 +29,13 @@ public class Lobby extends AppCompatActivity implements View.OnClickListener {
     private Button btn_create;
     private Button btn_join;
     private Button btn_close;
+    private ImageButton btn_egg;
+    private ImageButton btn_cards;
     private  ImageView img_back;
     private String name;
     private String password;
     private String roomID;
+    private String game;
     private boolean isCreator = true;
 
     @Override
@@ -45,18 +49,24 @@ public class Lobby extends AppCompatActivity implements View.OnClickListener {
             return insets;
         });
 
-        txt_title = (TextView) findViewById(R.id.txt_title3);
-        et_code = (EditText) findViewById(R.id.et_code);
-        btn_create = (Button) findViewById(R.id.btn_create);
-        btn_join = (Button) findViewById(R.id.btn_join);
-        btn_close = (Button) findViewById(R.id.btn_close);
-        img_back = (ImageView) findViewById(R.id.img_lobby_back);
+        txt_title = findViewById(R.id.txt_title3);
+        et_code = findViewById(R.id.et_code);
+        btn_create = findViewById(R.id.btn_create);
+        btn_join = findViewById(R.id.btn_join);
+        btn_close = findViewById(R.id.btn_close);
+        btn_egg = findViewById(R.id.btn_egg_game);
+        btn_cards = findViewById(R.id.btn_cards);
+        img_back = findViewById(R.id.lobby_back);
+
         btn_create.setOnClickListener(this);
         btn_join.setOnClickListener(this);
-        btn_create.setOnClickListener(this);
         btn_close.setOnClickListener(this);
+        btn_egg.setOnClickListener(this);
+        btn_cards.setOnClickListener(this);
         img_back.setOnClickListener(this);
+
         btn_close.setVisibility(View.INVISIBLE);
+        game = "egg";
         Intent intent = getIntent();
         name = intent.getStringExtra("name");
         password = intent.getStringExtra("password");
@@ -70,24 +80,25 @@ public class Lobby extends AppCompatActivity implements View.OnClickListener {
             if (roomID.isEmpty())
                 Toast.makeText(this, "please enter room id", Toast.LENGTH_LONG).show();
             else {
-                DatabaseReference roomRef =
-                        FirebaseDatabase.getInstance().getReference("Rooms").child(roomID);
+                DatabaseReference roomRef = FirebaseDatabase.getInstance().getReference("Rooms").child(roomID);
                 roomRef.addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         if (snapshot.exists()) {
                             Toast.makeText(Lobby.this, "room id already exists", Toast.LENGTH_LONG).show();
                         }
-                        else {
+                        else
+                        {
                             isCreator = true;
                             btn_close.setText("Close Room");
                             btn_close.setVisibility(View.VISIBLE);
-                            Room newRoom = new Room(roomID, name, "", 10,"waiting");
+                            Room newRoom = new Room(roomID, name, "", 10, "waiting", game);
                             roomRef.setValue(newRoom);
                             Intent intent = new Intent(Lobby.this, MainActivity.class);
+                            if(game.equals("cards"))
+                                intent = new Intent(Lobby.this, Memory.class);
                             intent.putExtra("name", name);
                             intent.putExtra("password", password);
-                            intent.putExtra("roomId", roomID);
                             intent.putExtra("playerNum", 0);
                             intent.putExtra("roomID", roomID);
                             startActivity(intent);
@@ -115,18 +126,24 @@ public class Lobby extends AppCompatActivity implements View.OnClickListener {
                         else
                         {
                             Room r = snapshot.getValue(Room.class);
+                            if(r != null && !game.equals(r.getGame())){
+                                Toast.makeText(Lobby.this ,"Game doesn't match the room!", Toast.LENGTH_LONG).show();
+                                return;
+                            }
                             if (r != null && r.getPlayer2().isEmpty()) {
                                 roomRef.child("status").setValue("ready");
                                 isCreator = false;
                                 btn_close.setText("Leave Room");
                                 btn_close.setVisibility(View.VISIBLE);
                                 roomRef.child("player2").setValue(name);
+
                                 Intent intent = new Intent(Lobby.this, MainActivity.class);
+                                if(game.equals("cards"))
+                                    intent = new Intent(Lobby.this, Memory.class);
                                 intent.putExtra("name", name);
                                 intent.putExtra("password", password);
-                                intent.putExtra("roomId", roomID);
-                                intent.putExtra("playerNum", 1);
                                 intent.putExtra("roomID", roomID);
+                                intent.putExtra("playerNum", 1);
                                 startActivity(intent);
                             }
                             else if(r != null && (name.equals(r.getPlayer2()) || name.equals(r.getPlayer1())))
@@ -134,6 +151,8 @@ public class Lobby extends AppCompatActivity implements View.OnClickListener {
                                 int rejoinPlayerNum = name.equals(r.getPlayer1()) ? 0 : 1;
                                 btn_close.setVisibility(View.VISIBLE);
                                 Intent intent = new Intent(Lobby.this, MainActivity.class);
+                                if(game.equals("cards"))
+                                    intent = new Intent(Lobby.this, Memory.class);
                                 intent.putExtra("name", name);
                                 intent.putExtra("password", password);
                                 intent.putExtra("playerNum", rejoinPlayerNum);
@@ -148,7 +167,7 @@ public class Lobby extends AppCompatActivity implements View.OnClickListener {
                     }
                     @Override
                     public void onCancelled(@NonNull DatabaseError error) {
-                        Toast.makeText(Lobby.this, "Database error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(Lobby.this, "Database error: " + error.getMessage(), Toast.LENGTH_LONG).show();
                     }
                 });
             }
@@ -160,6 +179,12 @@ public class Lobby extends AppCompatActivity implements View.OnClickListener {
         {
             btn_close.setVisibility(View.INVISIBLE);
             CloseRoom();
+        }
+        if(v == btn_egg){
+            game = "egg";
+        }
+        if(v == btn_cards){
+            game = "cards";
         }
     }
     public void CloseRoom()

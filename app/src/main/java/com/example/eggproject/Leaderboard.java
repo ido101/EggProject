@@ -81,7 +81,7 @@ public class Leaderboard extends AppCompatActivity implements View.OnClickListen
                 players.clear();
                 for (DataSnapshot data : snapshot.getChildren()) {
                     Player p = data.getValue(Player.class);
-                    if (p != null)
+                    if (p != null && p.getScore() > 0)
                         players.add(p);
                 }
                 Collections.sort(players);

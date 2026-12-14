@@ -20,11 +20,11 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
 public class Login extends AppCompatActivity implements View.OnClickListener {
-    String name;
-    String password;
-    Button btn_login;
-    EditText edit_name;
-    EditText edit_pass;
+    private String name;
+    private String password;
+    private Button btn_login;
+    private EditText edit_name;
+    private EditText edit_pass;
 
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -74,7 +74,7 @@ public class Login extends AppCompatActivity implements View.OnClickListener {
                         }
                         else
                         {
-                            Player newPlayer = new Player(name, password, 0);
+                            Player newPlayer = new Player(name, password, 0, 0);
                             playerRef.setValue(newPlayer);
                             edit_name.setText("");
                             edit_pass.setText("");

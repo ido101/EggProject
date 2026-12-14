@@ -45,7 +45,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
              @Override
              public void onDataChange(@NonNull DataSnapshot snapshot) {
                  if (!snapshot.exists()) {
-                     Player p = new Player(name, password, 1);
+                     Player p = new Player(name, password, 1, 0);
                      playerRef.setValue(p);
                  } else {
                      Player p = snapshot.getValue(Player.class);
@@ -121,7 +121,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                     if ("ready".equals(r.getStatus()))
                     {
                         em.setCount(r.getEggCount());
-                        if(r.getEggCount() <= 0)
+                        if(em.isItTime())
                         {
                             btn_egg.setImageResource(R.drawable.bird);
                             txt_num.setVisibility(View.INVISIBLE);
@@ -131,7 +131,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                         else
                         {
                             txt_help.setVisibility(View.VISIBLE);
-                            txt_num.setText(Integer.toString(em.getCount()));
                             txt_num.setVisibility(View.VISIBLE);
                             if((em.getCount() >= 5 && !c) || (em.getCount() >= 50 && c))
                             {
@@ -212,7 +211,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                         return;
                     }
                     Room r = snapshot.getValue(Room.class);
-                    if (r!= null && r.getStatus().equals("ready"))
+                    if (r!= null)
                     {
                         if(c){
                             em.setCount(100);
@@ -222,6 +221,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                             em.setCount(10);
                             addedGames = 1;
                         }
+                        txt_num.setText(Integer.toString(em.getCount()));
                         roomRef.child("eggCount").setValue(em.getCount());
                     }
                 }

@@ -5,7 +5,7 @@
     android:id="@+id/lb_main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/kitchen"
+    android:background="@drawable/game_bg"
     tools:context=".Login">
 
     <TextView
@@ -40,9 +40,11 @@
         android:layout_width="412dp"
         android:layout_height="63dp"
         android:background="#F0E486"
-        android:text="Egg Project"
+        android:text="Fun Games"
         android:textAlignment="center"
+        android:textColor="#141414"
         android:textSize="34sp"
+        android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"

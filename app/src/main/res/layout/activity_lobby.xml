@@ -5,65 +5,119 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/kitchen"
+    android:background="#A4BAB8"
     android:orientation="vertical"
     android:padding="16dp">
 
-  <TextView
-      android:id="@+id/txt_title3"
-      android:layout_width="match_parent"
-      android:layout_height="63dp"
-      android:background="#F0E486"
-      android:text="Egg Project"
-      android:textAlignment="center"
-      android:textSize="34sp"
-      app:layout_constraintBottom_toBottomOf="parent"
-      app:layout_constraintEnd_toEndOf="parent"
-      app:layout_constraintHorizontal_bias="0.0"
-      app:layout_constraintStart_toStartOf="parent"
-      app:layout_constraintTop_toTopOf="parent"
-      app:layout_constraintVertical_bias="0.0" />
+    <TextView
+        android:id="@+id/txt_title3"
+        android:layout_width="match_parent"
+        android:layout_height="63dp"
+        android:background="#F0E486"
+        android:text="Welcome"
+        android:textAlignment="center"
+        android:textColor="#000000"
+        android:textSize="34sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.0" />
 
-  <TextView
-      android:id="@+id/tv_code"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="20dp"
-      android:text="Please enter your room code:"
-      android:textColor="#030304"
-      android:textSize="16sp"
-      android:textStyle="bold" />
+    <TextView
+        android:id="@+id/tv_code"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="Please enter your room code:"
+        android:textColor="#030304"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 
-  <EditText
-      android:id="@+id/et_code"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_gravity="right"
-      android:ems="10"
-      android:inputType="text" />
+    <EditText
+        android:id="@+id/et_code"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="right"
+        android:ems="10"
+        android:inputType="text" />
 
-  <Button
-      android:id="@+id/btn_create"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:text="Create" />
+    <Button
+        android:id="@+id/btn_create"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Create" />
 
-  <Button
-      android:id="@+id/btn_join"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:text="Join" />
+    <Button
+        android:id="@+id/btn_join"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Join" />
 
-  <Button
-      android:id="@+id/btn_close"
+    <Button
+        android:id="@+id/btn_close"
 
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:text="Close Room" />
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Close Room" />
 
-  <ImageView
-      android:id="@+id/img_lobby_back"
-      android:layout_width="58dp"
-      android:layout_height="68dp"
-      app:srcCompat="@drawable/arrow" />
+    <ImageButton
+        android:id="@+id/lobby_back"
+        android:layout_width="72dp"
+        android:layout_height="80dp"
+        android:scaleType="fitCenter"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.019"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.12"
+        app:srcCompat="@drawable/arrow" />
+
+    <TextView
+        android:id="@+id/textView3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Choose a game:"
+        android:textColor="#000000"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_horizontal"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/btn_egg_game"
+            android:layout_width="165dp"
+            android:layout_height="166dp"
+            android:backgroundTint="@color/common_google_signin_btn_text_dark_disabled"
+            android:scaleType="fitCenter"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.124"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.294"
+            app:srcCompat="@drawable/egg_logo" />
+
+        <ImageButton
+            android:id="@+id/btn_cards"
+            android:layout_width="170dp"
+            android:layout_height="167dp"
+            android:backgroundTint="@color/common_google_signin_btn_text_dark_disabled"
+            android:scaleType="fitCenter"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.836"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.294"
+            app:srcCompat="@drawable/cards" />
+    </LinearLayout>
+
 </LinearLayout>
