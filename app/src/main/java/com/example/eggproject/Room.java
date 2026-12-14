@@ -15,11 +15,13 @@ public class Room {
     private int turn;
     private ArrayList<Integer> board;
     private ArrayList<Integer> matchedCards;
+    private ArrayList<Integer> revealedCards;
     private int resetCount = 0;
 
     public Room() {
         this.board = new ArrayList<>();
         this.matchedCards = new ArrayList<>();
+        this.revealedCards = new ArrayList<>();
     }
 
     public Room(String roomId, String player1, String player2, int eggCount, String status, String game) {
@@ -32,7 +34,8 @@ public class Room {
         this.turn = 0;
         this.p1Score = 0;
         this.p2Score = 0;
-        matchedCards  = new ArrayList<>();
+        this.matchedCards  = new ArrayList<>();
+        this.revealedCards = new ArrayList<>();
     }
     public int getResetCount() {
         return resetCount;
@@ -45,6 +48,12 @@ public class Room {
             matchedCards = new ArrayList<>();
         }
         return matchedCards;
+    }
+    public ArrayList<Integer> getRevealedCards(){
+        if (revealedCards == null) {
+            revealedCards = new ArrayList<>();
+        }
+        return revealedCards;
     }
     public  int getTurn()
     {
@@ -86,6 +95,9 @@ public class Room {
     }
     public void setMatchedCards(ArrayList<Integer> matchedCards){
         this.matchedCards = matchedCards;
+    }
+    public void setRevealedCards(ArrayList<Integer> revealedCards){
+        this.revealedCards = revealedCards;
     }
     public void setGame(String game){
         this.game = game;

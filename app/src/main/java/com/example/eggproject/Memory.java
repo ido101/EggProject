@@ -96,7 +96,6 @@ public class Memory extends AppCompatActivity implements View.OnClickListener {
             }
         }
 
-
         btn_reset.setOnClickListener(this);
         btn_scores.setOnClickListener(this);
         btn_back.setOnClickListener(this);
@@ -167,6 +166,7 @@ public class Memory extends AppCompatActivity implements View.OnClickListener {
                             mm.setBoard(mm.ArrayToGrid(firebaseBoard));
                         }
                         List<Integer> matched = r.getMatchedCards();
+                        List<Integer> revealed = r.getRevealedCards();
                         for (int i = 0; i < 4; i++) {
                             for (int j = 0; j < 5; j++) {
                                 int test = i * 5 + j;
@@ -174,9 +174,17 @@ public class Memory extends AppCompatActivity implements View.OnClickListener {
                                     cardButtons[i][j].setVisibility(View.INVISIBLE);
                                     cardButtons[i][j].setClickable(false);
                                 }
+                                else if(revealed != null && revealed.contains(test)){
+                                    imgIndex = mm.getImageIndex(i, j);
+                                    int imgID = cards[imgIndex];
+                                    cardButtons[i][j].setImageResource(imgID);
+                                    cardButtons[i][j].setClickable(false);
+                                    popSound();
+                                }
                                 else
                                 {
                                     cardButtons[i][j].setVisibility(View.VISIBLE);
+                                    cardButtons[i][j].setImageResource(R.drawable.back);
                                     cardButtons[i][j].setClickable(r.getTurn() == playerNum);
                                 }
                             }
@@ -274,6 +282,7 @@ public class Memory extends AppCompatActivity implements View.OnClickListener {
                     roomRef.child("board").setValue(mm.GridToArray());
                     roomRef.child("resetCount").setValue(nextResetCount);
                     roomRef.child("matchedCards").setValue(new ArrayList<Integer>());
+                    roomRef.child("revealedCards").setValue(new ArrayList<Integer>());
 
                     resetLocalBoardUI();
                 }
@@ -411,9 +420,31 @@ public class Memory extends AppCompatActivity implements View.OnClickListener {
     {
         imgIndex = mm.getImageIndex(i, j);
         int imgID = cards[imgIndex];
-        this.cardButtons[i][j].setImageResource(imgID);
-        this.cardButtons[i][j].setClickable(false);
+        cardButtons[i][j].setImageResource(imgID);
+        cardButtons[i][j].setClickable(false);
         popSound();
+        DatabaseReference roomRef = FirebaseDatabase.getInstance().getReference("Rooms").child(roomID);
+        roomRef.addListenerForSingleValueEvent(new ValueEventListener()
+        {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot)
+            {
+                if (!snapshot.exists()) {
+                    finish();
+                    return;
+                }
+                Room r = snapshot.getValue(Room.class);
+                if(r != null)
+                {
+                    r.getRevealedCards().add(i * 5 + j);
+                    roomRef.child("revealedCards").setValue(r.getRevealedCards());
+                }
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+            }
+        });
+
         return imgIndex;
     }
 
@@ -441,6 +472,7 @@ public class Memory extends AppCompatActivity implements View.OnClickListener {
                             cardButtons[tmpi][tmpj].setClickable(true);
                             cardButtons[currentI][currentJ].setImageResource(R.drawable.back);
                             cardButtons[currentI][currentJ].setClickable(true);
+                            roomRef.child("revealedCards").setValue(new ArrayList<Integer>());
                             switchColors();
                             if(r.getTurn() == 0)
                                 roomRef.child("turn").setValue(1);
